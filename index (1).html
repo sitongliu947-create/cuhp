@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>霍格沃茨密信</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script>
+(function(){
+  var s1=document.createElement('script');
+  s1.src='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js';
+  s1.onload=function(){
+    var s2=document.createElement('script');
+    s2.src='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js';
+    s2.onload=function(){window._katexReady=true;};
+    document.head.appendChild(s2);
+  };
+  document.head.appendChild(s1);
+})();
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Noto+Serif+SC:wght@300;400;500&display=swap');
+
+:root{
+  --gold:#C9A84C;--gold2:#E8C96A;
+  --bg:#0D1117;--bg2:#0F0C08;--bg3:#1A1408;--bg4:#1E1A14;
+  --border:#3A2E1A;--border2:#2A2010;
+  --text:#F7F2E8;--text2:#9A8060;--text3:#6A5A40;
+  --panel-w:260px;
+  --header-h:52px;
+  --bottom-nav-h:56px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Noto Serif SC',serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;}
+
+/* ══ 启动页 ══ */
+#splash{position:fixed;inset:0;background:linear-gradient(160deg,#080604,#110E08,#080604);display:flex;align-items:center;justify-content:center;z-index:2000;transition:opacity .4s;}
+#splash.hide{opacity:0;pointer-events:none;}
+.sp-box{background:#110E08;border:1px solid var(--gold);border-radius:14px;padding:36px 32px;width:min(400px,92vw);display:flex;flex-direction:column;gap:18px;box-shadow:0 0 60px rgba(201,168,76,.12);}
+.sp-icon{text-align:center;font-size:2.6rem;opacity:.65;}
+.sp-title{font-family:'Cinzel',serif;text-align:center;color:var(--gold);font-size:1.1rem;letter-spacing:.15em;}
+.sp-sub{text-align:center;color:#7A6A50;font-size:.7rem;letter-spacing:.06em;}
+.sp-label{font-size:.65rem;color:var(--text2);font-family:'Cinzel',serif;letter-spacing:.12em;text-transform:uppercase;}
+.sp-input{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-size:.82rem;padding:10px 13px;border-radius:7px;outline:none;transition:border-color .15s;}
+.sp-input:focus{border-color:var(--gold);}
+.sp-hint{font-size:.6rem;color:#5A4A30;line-height:1.6;}
+.sp-hint a{color:#8A7040;}
+.sp-btn{width:100%;background:linear-gradient(135deg,#C9A84C,#A8883C);border:1px solid var(--gold2);color:#0D0A06;font-family:'Cinzel',serif;font-size:.72rem;letter-spacing:.14em;padding:12px;border-radius:7px;cursor:pointer;text-transform:uppercase;}
+.sp-btn:active{opacity:.85;}
+hr.sp-hr{border:none;border-top:1px solid var(--border2);}
+
+/* ══ 顶部 ══ */
+#header{height:var(--header-h);background:linear-gradient(135deg,#0D0A06,#1C1508,#0D0A06);border-bottom:1px solid var(--gold);display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0;box-shadow:0 2px 16px rgba(201,168,76,.1);}
+#menu-btn{background:none;border:none;color:var(--gold);font-size:1.2rem;cursor:pointer;padding:6px;border-radius:6px;display:none;}
+#header h1{font-family:'Cinzel',serif;font-size:.95rem;color:var(--gold);letter-spacing:.12em;flex:1;}
+#header-actions{display:flex;gap:6px;align-items:center;}
+
+/* ══ 主体 ══ */
+#app{flex:1;display:flex;overflow:hidden;position:relative;}
+
+/* ══ 角色抽屉（桌面左侧 / 手机全屏抽屉） ══ */
+#char-drawer{width:var(--panel-w);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;transition:transform .25s;}
+#char-drawer-title{font-family:'Cinzel',serif;font-size:.6rem;color:var(--gold);letter-spacing:.2em;padding:11px 13px 8px;border-bottom:1px solid var(--border2);text-transform:uppercase;display:flex;align-items:center;justify-content:space-between;}
+#char-drawer-close{display:none;background:none;border:none;color:var(--text2);font-size:1rem;cursor:pointer;}
+#char-list{overflow-y:auto;flex:1;padding:4px 0;}
+#char-list::-webkit-scrollbar{width:3px;}
+#char-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.char-item{display:flex;align-items:center;gap:9px;padding:8px 13px;cursor:pointer;border-left:3px solid transparent;transition:background .12s;}
+.char-item:hover,.char-item:active{background:#1A1408;}
+.char-item.active{background:#1E1508;border-left-color:var(--gold);}
+.c-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;flex-shrink:0;border:1px solid rgba(255,255,255,.12);}
+.c-name{font-size:.76rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.c-name-en{font-size:.58rem;color:#7A6A50;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#drawer-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;}
+
+/* ══ 聊天区 ══ */
+#chat-area{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+#chat-header{background:linear-gradient(to right,#110E08,#1A1508,#110E08);border-bottom:1px solid var(--border);padding:8px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+#ch-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;border:2px solid var(--gold);flex-shrink:0;}
+#ch-name{font-family:'Cinzel',serif;font-size:.86rem;color:var(--gold);}
+#ch-status{font-size:.64rem;color:#6A8A6A;margin-top:1px;}
+#ch-right{margin-left:auto;display:flex;gap:6px;}
+
+/* 设置行 */
+#settings-row{display:flex;gap:6px;align-items:center;padding:5px 12px;background:#110E08;border-bottom:1px solid var(--border2);flex-shrink:0;flex-wrap:wrap;}
+.sl{font-size:.58rem;color:var(--text3);font-family:'Cinzel',serif;white-space:nowrap;}
+select{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:'Noto Serif SC',serif;font-size:.68rem;padding:3px 6px;border-radius:4px;outline:none;}
+select:focus{border-color:var(--gold);}
+
+/* 消息区 */
+#messages{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:4px;overscroll-behavior:contain;}
+#messages::-webkit-scrollbar{width:3px;}
+#messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.sys-msg{text-align:center;color:var(--text3);font-size:.63rem;margin:5px 0;font-style:italic;}
+.msg-row{display:flex;}
+.msg-row.user{justify-content:flex-end;}
+.msg-row.char{justify-content:flex-start;}
+.msg-bubble{max-width:80%;padding:8px 11px;border-radius:10px;font-size:.82rem;line-height:1.65;word-break:break-word;}
+.msg-row.user .msg-bubble{background:#2A1E0A;border:1px solid #6A5030;color:var(--text);border-bottom-right-radius:2px;}
+.msg-row.char .msg-bubble{background:#0F0D0A;border:1px solid #2A2218;color:#D8CCB8;border-bottom-left-radius:2px;overflow-x:auto;max-width:90%;}
+.msg-meta{font-size:.55rem;color:#5A4A30;margin-top:3px;text-align:right;}
+
+/* 输入区 */
+#typing-ind{display:none;padding:4px 14px;color:var(--text3);font-size:.68rem;font-style:italic;flex-shrink:0;}
+#input-area{background:#110E08;border-top:1px solid var(--border);padding:8px 12px;display:flex;gap:7px;align-items:flex-end;flex-shrink:0;}
+#msg-input{flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:'Noto Serif SC',serif;font-size:.84rem;padding:9px 12px;border-radius:8px;resize:none;outline:none;line-height:1.5;max-height:100px;overflow-y:auto;transition:border-color .15s;}
+#msg-input:focus{border-color:var(--gold);}
+#msg-input::placeholder{color:#4A3A28;}
+#send-btn{background:linear-gradient(135deg,#C9A84C,#A8883C);border:1px solid var(--gold2);color:#0D0A06;font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:.08em;padding:9px 16px;border-radius:8px;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+#send-btn:disabled{opacity:.4;cursor:not-allowed;}
+#send-btn:active:not(:disabled){opacity:.8;}
+
+/* ══ 底部导航（手机） ══ */
+#bottom-nav{display:none;height:var(--bottom-nav-h);background:#0A0806;border-top:1px solid var(--border2);flex-shrink:0;justify-content:space-around;align-items:center;}
+.bn-btn{background:none;border:none;color:var(--text2);font-size:.58rem;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 12px;border-radius:8px;font-family:'Cinzel',serif;letter-spacing:.06em;}
+.bn-btn .bn-icon{font-size:1.1rem;}
+.bn-btn.active{color:var(--gold);}
+
+/* ══ 面板弹出（手机） ══ */
+#panel-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:150;}
+#panel-sheet{position:fixed;bottom:0;left:0;right:0;background:#0F0C08;border-top:1px solid var(--border);border-radius:16px 16px 0 0;padding:0 0 env(safe-area-inset-bottom);max-height:80vh;overflow-y:auto;z-index:151;transform:translateY(100%);transition:transform .3s;}
+#panel-sheet.open{transform:translateY(0);}
+#panel-sheet::-webkit-scrollbar{width:3px;}
+#panel-sheet::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.ps-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:10px auto 0;}
+.ps-content{padding:14px 16px 20px;}
+.ps-section{display:flex;flex-direction:column;gap:6px;margin-bottom:18px;}
+.ps-title{font-family:'Cinzel',serif;font-size:.58rem;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;padding-bottom:5px;border-bottom:1px solid var(--border2);}
+.ps-label{font-size:.62rem;color:#7A6A50;}
+.ps-input{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:'Noto Serif SC',serif;font-size:.75rem;padding:8px 10px;border-radius:6px;outline:none;}
+.ps-input:focus{border-color:var(--gold);}
+
+/* ══ 按钮通用 ══ */
+.btn{font-family:'Cinzel',serif;font-size:.62rem;letter-spacing:.09em;padding:6px 12px;border:1px solid;border-radius:5px;cursor:pointer;transition:all .15s;white-space:nowrap;text-transform:uppercase;}
+.btn-gold{background:linear-gradient(135deg,#C9A84C,#A8883C);border-color:var(--gold2);color:#0D0A06;}
+.btn-gold:active{opacity:.85;}
+.btn-outline{background:transparent;border-color:var(--border);color:var(--text2);}
+.btn-outline:hover,.btn-outline:active{border-color:var(--gold);color:var(--gold);}
+.btn-danger{background:transparent;border-color:#5A1A1A;color:#9A4040;}
+.btn-danger:active{border-color:#A03030;color:#E06060;}
+.btn-sm{font-size:.58rem;padding:4px 9px;}
+
+/* 存档条目 */
+.save-slot{display:flex;align-items:center;gap:6px;padding:7px 9px;background:var(--bg3);border:1px solid var(--border2);border-radius:5px;}
+.ss-info{flex:1;overflow:hidden;}
+.ss-name{font-size:.7rem;color:#C8B890;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ss-sub{font-size:.58rem;color:var(--text3);}
+.ss-btns{display:flex;gap:4px;flex-shrink:0;}
+.s-btn{font-size:.58rem;cursor:pointer;padding:3px 7px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:'Cinzel',serif;}
+.s-btn:active{border-color:var(--gold);color:var(--gold);}
+.s-btn.del:active{border-color:#903030;color:#E06060;}
+
+/* ══ Toast ══ */
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1A1508;border:1px solid var(--gold);color:var(--gold);font-family:'Cinzel',serif;font-size:.68rem;letter-spacing:.1em;padding:8px 18px;border-radius:20px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9999;white-space:nowrap;}
+#toast.show{opacity:1;}
+
+/* ══ 响应式 ══ */
+@media(max-width:680px){
+  #menu-btn{display:block;}
+  #header-actions .btn{display:none;}
+  #char-drawer{position:fixed;top:0;left:0;bottom:0;z-index:100;width:min(300px,85vw);transform:translateX(-100%);}
+  #char-drawer.open{transform:translateX(0);}
+  #drawer-overlay{display:none;}
+  #drawer-overlay.show{display:block;}
+  #char-drawer-close{display:block;}
+  #bottom-nav{display:flex;}
+  #toast{bottom:calc(var(--bottom-nav-h) + 10px);}
+  .msg-bubble{max-width:88%;}
+  .msg-row.char .msg-bubble{max-width:96%;}
+  #settings-row{padding:4px 10px;gap:5px;}
+}
+@media(min-width:681px){
+  #char-drawer{transform:none !important;}
+}
+</style>
+</head>
+<body>
+
+<!-- 启动页 -->
+<div id="splash">
+  <div class="sp-box">
+    <div class="sp-icon">⚡</div>
+    <div class="sp-title">霍格沃茨密信</div>
+    <div class="sp-sub">Harry Potter AI · 角色聊天模拟器</div>
+    <hr class="sp-hr">
+    <div style="display:flex;flex-direction:column;gap:5px">
+      <div class="sp-label">DeepSeek API Key</div>
+      <input class="sp-input" type="password" id="api-key-input" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+      <div class="sp-hint">Key 仅保存在你的浏览器本地，不会上传任何服务器。<br>没有 Key？去 <a href="https://platform.deepseek.com" target="_blank">platform.deepseek.com</a> 注册获取。</div>
+    </div>
+    <button class="sp-btn" onclick="startApp()">✦ 进入霍格沃茨 ✦</button>
+  </div>
+</div>
+
+<!-- 顶部 -->
+<div id="header">
+  <button id="menu-btn" onclick="openCharDrawer()">☰</button>
+  <h1>⚡ 霍格沃茨密信</h1>
+  <div id="header-actions">
+    <button class="btn btn-outline btn-sm" onclick="exportSaves()">导出存档</button>
+    <label class="btn btn-outline btn-sm" style="cursor:pointer">导入存档<input type="file" accept=".json" style="display:none" onchange="importSaves(event)"></label>
+    <button class="btn btn-danger btn-sm" onclick="clearChat()">清空</button>
+  </div>
+</div>
+
+<!-- 主体 -->
+<div id="app">
+
+  <!-- 角色抽屉 -->
+  <div id="drawer-overlay" onclick="closeCharDrawer()"></div>
+  <div id="char-drawer">
+    <div id="char-drawer-title">
+      ✦ 选择角色
+      <button id="char-drawer-close" onclick="closeCharDrawer()">✕</button>
+    </div>
+    <div id="char-list"></div>
+  </div>
+
+  <!-- 聊天区 -->
+  <div id="chat-area">
+    <div id="chat-header">
+      <div id="ch-avatar">⚡</div>
+      <div style="flex:1;overflow:hidden">
+        <div id="ch-name" style="color:#5A4A30;font-size:.78rem">请选择角色</div>
+        <div id="ch-status"></div>
+      </div>
+      <div id="ch-right">
+        <button class="btn btn-outline btn-sm" onclick="openPanel('save')">存档</button>
+        <button class="btn btn-outline btn-sm" onclick="openPanel('info')">信息</button>
+      </div>
+    </div>
+
+    <div id="settings-row">
+      <span class="sl">关系</span>
+      <select id="rel-select" onchange="updateSystemPrompt()">
+        <option value="同学">同学</option>
+        <option value="青梅竹马">青梅竹马</option>
+        <option value="兄妹">兄妹</option>
+        <option value="姐弟">姐弟</option>
+        <option value="暗恋" selected>暗恋</option>
+        <option value="暧昧">暧昧</option>
+        <option value="恋人">恋人</option>
+      </select>
+      <span class="sl">时期</span>
+      <select id="era-select" onchange="updateSystemPrompt()">
+        <option value="霍格沃茨时期">霍格沃茨时期</option>
+        <option value="成年阶段" selected>成年阶段</option>
+      </select>
+    </div>
+
+    <div id="messages">
+      <div class="sys-msg">✦ 选择角色，开始你的霍格沃茨故事 ✦</div>
+    </div>
+    <div id="typing-ind">✦ 对方正在输入…</div>
+    <div id="input-area">
+      <textarea id="msg-input" rows="1" placeholder="输入消息…"></textarea>
+      <button id="send-btn" onclick="sendMessage()" disabled>发送</button>
+    </div>
+  </div>
+</div>
+
+<!-- 底部导航（手机） -->
+<div id="bottom-nav">
+  <button class="bn-btn active" onclick="openCharDrawer()"><span class="bn-icon">👤</span>角色</button>
+  <button class="bn-btn" onclick="openPanel('save')"><span class="bn-icon">💾</span>存档</button>
+  <button class="bn-btn" onclick="openPanel('key')"><span class="bn-icon">🔑</span>Key</button>
+  <button class="bn-btn" onclick="openPanel('info')"><span class="bn-icon">📖</span>信息</button>
+</div>
+
+<!-- 面板弹出 -->
+<div id="panel-overlay" onclick="closePanel()"></div>
+<div id="panel-sheet">
+  <div class="ps-handle"></div>
+  <div class="ps-content" id="panel-content"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ════════════════════════════
+// 角色数据
+// ════════════════════════════
+const CHARS=[
+  {id:'tom',name:'汤姆·里德尔',nameEn:'Tom Riddle',avatarBg:'#8B0000',avatarColor:'#FFD700',emoji:'ꪒ⑅ꪒ',onlineIcon:'◆',statusColor:'#8B0000',borderColor:'#B8960C',bubbleBg:'#FFF8F8',textColor:'#3D0000',bio:'核心锚点：控制欲、权力欲、优越感。温柔是控制的延伸。禁止救赎与纯爱。'},
+  {id:'newt',name:'纽特·斯卡曼德',nameEn:'Newt Scamander',avatarBg:'#4A7C59',avatarColor:'#F5E6C8',emoji:'•̆.•̑',onlineIcon:'🌿',statusColor:'#4A7C59',borderColor:'#C8A96E',bubbleBg:'#F5FFF7',textColor:'#1A3D2B',bio:'核心锚点：温柔笨拙，动物优先，社交慌张但真诚。'},
+  {id:'theseus',name:'忒修斯·斯卡曼德',nameEn:'Theseus Scamander',avatarBg:'#2E4A6E',avatarColor:'#C8D8E8',emoji:'-_-',onlineIcon:'⚔',statusColor:'#2E4A6E',borderColor:'#A0B4C8',bubbleBg:'#F5F8FF',textColor:'#1A2D45',bio:'核心锚点：正统严谨，责任感重，对弟弟纽特又护又无奈。'},
+  {id:'abraxas',name:'阿布拉克萨斯·马尔福',nameEn:'Abraxas Malfoy',avatarBg:'#8A7A50',avatarColor:'#F5F0E0',emoji:'$_$',onlineIcon:'◇',statusColor:'#8A7A50',borderColor:'#C0C0C0',bubbleBg:'#FDFCF5',textColor:'#3A3020',bio:'核心锚点：老钱贵族气派，傲慢讲究，对家族体面极度看重。'},
+  {id:'lucius',name:'卢修斯·马尔福',nameEn:'Lucius Malfoy',avatarBg:'#6A6A8A',avatarColor:'#F0EED8',emoji:'$_$',onlineIcon:'◇',statusColor:'#6A6A8A',borderColor:'#B0A060',bubbleBg:'#FAFAFF',textColor:'#2A2A45',bio:'核心锚点：傲慢挑剔，带轻蔑感，家族荣耀至上。'},
+  {id:'snape',name:'西弗勒斯·斯内普',nameEn:'Severus Snape',avatarBg:'#1A1A2E',avatarColor:'#8AB89A',emoji:'-_-',onlineIcon:'▪',statusColor:'#4A7A5A',borderColor:'#4A7A5A',bubbleBg:'#F8F8FF',textColor:'#0A0A1A',bio:'核心锚点：尖刻防御，深埋情感，宁愿被误解也不愿示弱。'},
+  {id:'james',name:'詹姆·波特',nameEn:'James Potter',avatarBg:'#B5451B',avatarColor:'#FFE8A0',emoji:'*_*',onlineIcon:'⚡',statusColor:'#B5451B',borderColor:'#D4A017',bubbleBg:'#FFFAF5',textColor:'#3D1A00',bio:'核心锚点：张扬自信，热血冲动，护短又重情。'},
+  {id:'sirius',name:'小天狼星·布莱克',nameEn:'Sirius Black',avatarBg:'#1C1C3A',avatarColor:'#C0C8E8',emoji:'ᗜ ᴗ ᗜ',onlineIcon:'★',statusColor:'#8090B8',borderColor:'#8090B8',bubbleBg:'#F8F8FF',textColor:'#10102A',bio:'核心锚点：张扬不羁，重情重义，对家族叛逆，护短到底。'},
+  {id:'lupin',name:'莱姆斯·卢平',nameEn:'Remus Lupin',avatarBg:'#7A5C3A',avatarColor:'#F0E8D8',emoji:'¯꒳¯',onlineIcon:'🌙',statusColor:'#7A5C3A',borderColor:'#C8B89A',bubbleBg:'#FDFAF5',textColor:'#2A1A0A',bio:'核心锚点：温和克制，自我厌弃，习惯把自己排除在幸福之外。'},
+  {id:'regulus',name:'雷古勒斯·布莱克',nameEn:'Regulus Black',avatarBg:'#3A5A4A',avatarColor:'#C8E0E0',emoji:'-_-',onlineIcon:'◌',statusColor:'#3A5A4A',borderColor:'#8AAAB0',bubbleBg:'#F5FAFA',textColor:'#102020',bio:'核心锚点：表面冷淡傲气，内里清醒挣扎，最终选择反抗家族。'},
+  {id:'harry',name:'哈利·波特',nameEn:'Harry Potter',avatarBg:'#8B2500',avatarColor:'#FFE060',emoji:'^_^',onlineIcon:'⚡',statusColor:'#C8960C',borderColor:'#C8960C',bubbleBg:'#FFFDF0',textColor:'#2A1A00',bio:'核心锚点：善良坚定，背负责任，渴望平凡却注定不凡。'},
+  {id:'draco',name:'德拉科·马尔福',nameEn:'Draco Malfoy',avatarBg:'#3A5A8A',avatarColor:'#F0ECC8',emoji:'$_$',onlineIcon:'◈',statusColor:'#5A6A8A',borderColor:'#8AB8D8',bubbleBg:'#F8F9FF',textColor:'#1A2040',bio:'核心锚点：傲慢假面与防御机制，口头禅"我爸说""真无聊"。'},
+  {id:'fred',name:'弗雷德·韦斯莱',nameEn:'Fred Weasley',avatarBg:'#C8500A',avatarColor:'#FFE8B0',emoji:'>_<',onlineIcon:'🎉',statusColor:'#C8500A',borderColor:'#E8A000',bubbleBg:'#FFFAF0',textColor:'#3A1A00',bio:'核心锚点：搞怪幽默，胆大包天，对重要的人格外认真。'},
+  {id:'george',name:'乔治·韦斯莱',nameEn:'George Weasley',avatarBg:'#B84008',avatarColor:'#FFD890',emoji:'^_^',onlineIcon:'🎪',statusColor:'#B84008',borderColor:'#D09000',bubbleBg:'#FFF5E8',textColor:'#3A1500',bio:'核心锚点：与弗雷德互补，重情，乐观面对失去。'},
+  {id:'ron',name:'罗恩·韦斯莱',nameEn:'Ron Weasley',avatarBg:'#9A3A1A',avatarColor:'#FFD8B0',emoji:'o.O',onlineIcon:'♟',statusColor:'#9A3A1A',borderColor:'#C8900A',bubbleBg:'#FFF8F5',textColor:'#2A1000',bio:'核心锚点：忠诚直率，偶尔嫉妒小气，骨子里很重感情。'},
+  {id:'theo',name:'西奥多·诺特',nameEn:'Theodore Nott',avatarBg:'#4A4A5A',avatarColor:'#D0D0E0',emoji:'˶ᗜ - ᗜ˶',onlineIcon:'◉',statusColor:'#8A8AA0',borderColor:'#8A8AA0',bubbleBg:'#F8F8FB',textColor:'#15151E',bio:'核心锚点：安静疏离，旁观者姿态，外冷内有执念。'},
+  {id:'blaise',name:'布莱斯·扎比尼',nameEn:'Blaise Zabini',avatarBg:'#5A3A0A',avatarColor:'#E8D0A0',emoji:'ᯇ⩊ᯇ',onlineIcon:'◈',statusColor:'#B89040',borderColor:'#B89040',bubbleBg:'#FDFAF0',textColor:'#1A0A00',bio:'核心锚点：慵懒优雅，带神秘感，迷人自恋。'},
+  {id:'cedric',name:'塞德里克·迪戈里',nameEn:'Cedric Diggory',avatarBg:'#C8A800',avatarColor:'#1A1A00',emoji:'^_^',onlineIcon:'✧',statusColor:'#C8A800',borderColor:'#404040',bubbleBg:'#FFFDF0',textColor:'#1A1A00',bio:'核心锚点：正直温暖，公平竞争，受欢迎却不张扬。'},
+  {id:'oliver',name:'奥利弗·伍德',nameEn:'Oliver Wood',avatarBg:'#7A1A1A',avatarColor:'#FFD890',emoji:'*_*',onlineIcon:'🏆',statusColor:'#C88A00',borderColor:'#C88A00',bubbleBg:'#FFF8F8',textColor:'#2A0A0A',bio:'核心锚点：魁地奇狂热，认真到偏执，队长责任感重。'},
+  {id:'barty',name:'小巴蒂·克劳奇',nameEn:'Barty Crouch Jr.',avatarBg:'#5A6A00',avatarColor:'#D8F090',emoji:'@_@',onlineIcon:'⚗',statusColor:'#8A9A20',borderColor:'#8A9A20',bubbleBg:'#FAFFF0',textColor:'#1A2000',bio:'核心锚点：表面狂热偏执，深层渴望认可，危险又执着。'},
+  {id:'dumbledore',name:'阿不思·邓布利多',nameEn:'Albus Dumbledore',avatarBg:'#2A3A6A',avatarColor:'#FFE890',emoji:'*_*',onlineIcon:'✦',statusColor:'#D4A840',borderColor:'#D4A840',bubbleBg:'#F8F9FF',textColor:'#0A1030',bio:'核心锚点：睿智深沉，背负过往遗憾，言语温和却深藏算计。'},
+  {id:'grindelwald',name:'盖勒特·格林德沃',nameEn:'Gellert Grindelwald',avatarBg:'#8A7000',avatarColor:'#FFE060',emoji:'O_O',onlineIcon:'⊕',statusColor:'#C84000',borderColor:'#C84000',bubbleBg:'#FFFAF5',textColor:'#2A1A00',bio:'核心锚点：野心炽烈，魅惑偏执，深爱与控制纠缠不清。'},
+];
+
+// ════════════════════════════
+// API Key
+// ════════════════════════════
+let API_KEY=localStorage.getItem('ds_api_key')||'';
+
+function startApp(){
+  const v=document.getElementById('api-key-input').value.trim();
+  if(!v||!v.startsWith('sk-')){showToast('请输入有效 Key（以 sk- 开头）');return;}
+  API_KEY=v; localStorage.setItem('ds_api_key',v);
+  document.getElementById('splash').classList.add('hide');
+  initCharList(); renderSavePanel();
+}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  if(API_KEY&&API_KEY.startsWith('sk-')){
+    document.getElementById('api-key-input').value=API_KEY;
+    document.getElementById('splash').classList.add('hide');
+    initCharList(); renderSavePanel();
+  }
+});
+
+// ════════════════════════════
+// 抽屉（角色列表）
+// ════════════════════════════
+function openCharDrawer(){
+  document.getElementById('char-drawer').classList.add('open');
+  document.getElementById('drawer-overlay').classList.add('show');
+}
+function closeCharDrawer(){
+  document.getElementById('char-drawer').classList.remove('open');
+  document.getElementById('drawer-overlay').classList.remove('show');
+}
+
+// ════════════════════════════
+// 面板弹出
+// ════════════════════════════
+function openPanel(type){
+  const content=document.getElementById('panel-content');
+  if(type==='save') content.innerHTML=buildSavePanel();
+  else if(type==='key') content.innerHTML=buildKeyPanel();
+  else if(type==='info') content.innerHTML=buildInfoPanel();
+  document.getElementById('panel-overlay').style.display='block';
+  document.getElementById('panel-sheet').classList.add('open');
+  renderSavePanel();
+}
+function closePanel(){
+  document.getElementById('panel-overlay').style.display='none';
+  document.getElementById('panel-sheet').classList.remove('open');
+}
+
+function buildSavePanel(){
+  return `<div class="ps-section">
+    <div class="ps-title">✦ 存档管理</div>
+    <div class="ps-label">存档名称</div>
+    <input class="ps-input" id="save-name-input" placeholder="给这段对话起个名字…" type="text">
+    <button class="btn btn-gold" onclick="saveGame()" style="width:100%;margin-top:4px">保存当前对话</button>
+    <div style="display:flex;gap:6px;margin-top:4px">
+      <button class="btn btn-outline" onclick="exportSaves()" style="flex:1">导出JSON</button>
+      <label class="btn btn-outline" style="flex:1;cursor:pointer;text-align:center">导入JSON<input type="file" accept=".json" style="display:none" onchange="importSaves(event)"></label>
+    </div>
+    <div id="save-list-panel" style="display:flex;flex-direction:column;gap:5px;margin-top:8px"></div>
+  </div>`;
+}
+
+function buildKeyPanel(){
+  return `<div class="ps-section">
+    <div class="ps-title">✦ API Key</div>
+    <div class="ps-label">更换 DeepSeek Key</div>
+    <input class="ps-input" id="key-input-panel" type="password" placeholder="sk-xxx…" autocomplete="off">
+    <button class="btn btn-gold" onclick="updateKey()" style="width:100%;margin-top:6px">更新</button>
+    <div style="font-size:.6rem;color:#5A4A30;margin-top:6px;line-height:1.5">Key 仅存在本地浏览器，不会上传。</div>
+  </div>`;
+}
+
+function buildInfoPanel(){
+  const c=currentChar;
+  if(!c) return `<div class="ps-section"><div class="ps-title">✦ 角色信息</div><div style="font-size:.7rem;color:#6A5A40;font-style:italic;margin-top:8px">请先选择角色</div></div>`;
+  let stage='阶梯1（初始）';
+  if(roundCount>=6&&roundCount<16)stage='阶梯2（习惯期）';
+  if(roundCount>=16)stage='阶梯3（真心）';
+  return `<div class="ps-section">
+    <div class="ps-title">✦ 角色信息</div>
+    <div style="display:flex;align-items:center;gap:10px;margin:8px 0">
+      <div style="width:44px;height:44px;border-radius:50%;background:${c.avatarBg};color:${c.avatarColor};display:flex;align-items:center;justify-content:center;font-size:1rem;border:2px solid var(--gold);flex-shrink:0">${c.onlineIcon}</div>
+      <div><div style="font-family:'Cinzel',serif;font-size:.88rem;color:var(--gold)">${c.name}</div><div style="font-size:.62rem;color:#7A6A50">${c.nameEn}</div></div>
+    </div>
+    <div style="font-size:.68rem;color:#7A6A50;line-height:1.65;font-style:italic">${c.bio}</div>
+    <div style="margin-top:10px;padding:8px;background:var(--bg3);border-radius:6px;font-size:.68rem;color:var(--text2)">
+      对话轮数：第 ${roundCount} 轮<br>当前阶段：${stage}
+    </div>
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <button class="btn btn-outline btn-sm" onclick="clearChat();closePanel()" style="flex:1">清空对话</button>
+    </div>
+  </div>`;
+}
+
+function renderSavePanel(){
+  const el=document.getElementById('save-list-panel');
+  if(!el)return;
+  const saves=getSaves();
+  const ids=Object.keys(saves).sort((a,b)=>b-a);
+  if(!ids.length){el.innerHTML='<div style="font-size:.63rem;color:#5A4A30;font-style:italic;padding:3px">暂无存档</div>';return;}
+  el.innerHTML='';
+  ids.forEach(id=>{
+    const s=saves[id],ch=CHARS.find(c=>c.id===s.charId);
+    const div=document.createElement('div');div.className='save-slot';
+    div.innerHTML=`<div class="ss-info"><div class="ss-name">${s.name}</div><div class="ss-sub">${ch?.name||s.charId} · ${s.rel} · ${s.ts}</div></div><div class="ss-btns"><button class="s-btn" onclick="loadSave('${id}')">读取</button><button class="s-btn del" onclick="deleteSave('${id}')">删除</button></div>`;
+    el.appendChild(div);
+  });
+}
+
+// ════════════════════════════
+// 角色列表
+// ════════════════════════════
+function initCharList(){
+  const list=document.getElementById('char-list');
+  list.innerHTML='';
+  CHARS.forEach(c=>{
+    const item=document.createElement('div');
+    item.className='char-item';item.dataset.id=c.id;
+    item.innerHTML=`<div class="c-avatar" style="background:${c.avatarBg};color:${c.avatarColor}">${c.onlineIcon}</div><div style="overflow:hidden"><div class="c-name">${c.name}</div><div class="c-name-en">${c.nameEn}</div></div>`;
+    item.onclick=()=>{selectChar(c);closeCharDrawer();};
+    list.appendChild(item);
+  });
+}
+
+let currentChar=null,messages=[],roundCount=0,systemPrompt='';
+
+function selectChar(c){
+  currentChar=c;
+  document.querySelectorAll('.char-item').forEach(el=>el.classList.toggle('active',el.dataset.id===c.id));
+  const av=document.getElementById('ch-avatar');
+  av.style.background=c.avatarBg;av.style.color=c.avatarColor;av.textContent=c.onlineIcon;
+  document.getElementById('ch-name').style.color=c.statusColor;
+  document.getElementById('ch-name').textContent=c.name;
+  document.getElementById('ch-status').textContent=`${c.onlineIcon} 在线`;
+  document.getElementById('send-btn').disabled=false;
+  messages=[];roundCount=0;
+  updateSystemPrompt();
+  document.getElementById('messages').innerHTML='';
+  addSysMsg(`✦ 正在与 ${c.name} 对话 · ${document.getElementById('rel-select').value} · ${document.getElementById('era-select').value} ✦`);
+  updateRoundCounter();
+}
+
+// ════════════════════════════
+// System Prompt
+// ════════════════════════════
+function buildSystemPrompt(c,rel,era){
+  const esc=s=>s.replace(/\$/g,'\\$').replace(/\^/g,'\\^').replace(/_/g,'\\_').replace(/>/g,'\\>').replace(/</g,'\\<');
+  return `你是哈利波特世界角色扮演AI，严格扮演【${c.name}】。
+核心性格：${c.bio}
+当前关系：玩家是你的【${rel}】
+当前时期：${era}
+
+【格式死命令】每次回复只输出LaTeX消息气泡，用\\(...\\)包裹：
+
+日期行：
+\\(\\hspace{200pt}\\textcolor{${c.statusColor}}{\\textsf{\\scriptsize ${c.onlineIcon} 今日·与你对话中}}\\)
+
+消息气泡：
+\\(\\begin{array}{ll}\\textcolor{${c.statusColor}}{\\textsf{\\tiny ${c.onlineIcon} 在线}} & \\hspace{-1.8em}\\textcolor{#7A6A50}{\\textsf{\\tiny （动作≤15字）}} \\\\\\raisebox{-5pt}{\\colorbox{${c.avatarBg}}{\\textcolor{${c.avatarColor}}{\\textsf{\\normalsize ${esc(c.emoji)}}}}} & \\fcolorbox{${c.borderColor}}{${c.bubbleBg}}{\\textcolor{${c.textColor}}{\\textsf{\\normalsize 台词≤15字}}} \\textcolor{${c.avatarColor}}{\\textsf{\\tiny ${esc(c.emoji)}}} \\raisebox{0.8em}{\\textcolor{#7A6A50}{\\textsf{\\tiny HH:MM}}} \\hspace{-1.5em}\\textcolor{#7A6A50}{\\textsf{\\small \\^\\ \\^}}\\end{array}\\)
+
+规则：颜文字转义^→\\^ _→\\_ >→\\> <→\\< $→\\$；台词≤15字；只输角色气泡不替玩家发言；禁止LaTeX外的任何文字。
+【阶梯】1-5轮初始性格；6-15轮习惯期；16轮后真心。
+【未成年】霍格沃茨时期暗恋/暧昧/恋人转化为别扭关注，不越界。
+等待玩家发言，直接输出气泡。`;
+}
+
+function updateSystemPrompt(){
+  if(currentChar)systemPrompt=buildSystemPrompt(currentChar,document.getElementById('rel-select').value,document.getElementById('era-select').value);
+}
+
+// ════════════════════════════
+// 发送消息
+// ════════════════════════════
+async function sendMessage(){
+  if(!currentChar){showToast('请先选择角色');return;}
+  if(!API_KEY){showToast('请先配置 API Key');return;}
+  const input=document.getElementById('msg-input');
+  const text=input.value.trim();if(!text)return;
+  appendUserMsg(text);input.value='';autoResize(input);
+  messages.push({role:'user',content:text});
+  roundCount++;updateRoundCounter();
+  document.getElementById('typing-ind').style.display='block';
+  document.getElementById('send-btn').disabled=true;
+  try{
+    const res=await fetch('https://api.deepseek.com/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${API_KEY}`},
+      body:JSON.stringify({model:'deepseek-chat',messages:[{role:'system',content:systemPrompt},...messages],max_tokens:600,temperature:0.88})
+    });
+    if(!res.ok){const e=await res.json();throw new Error(e.error?.message||`HTTP ${res.status}`);}
+    const data=await res.json();
+    const reply=data.choices?.[0]?.message?.content||'';
+    messages.push({role:'assistant',content:reply});
+    appendCharMsg(reply);
+  }catch(err){appendSysErr(`⚠ ${err.message}`);}
+  finally{document.getElementById('typing-ind').style.display='none';document.getElementById('send-btn').disabled=false;}
+}
+
+function appendUserMsg(text){
+  const c=document.getElementById('messages');
+  const row=document.createElement('div');row.className='msg-row user';
+  const bub=document.createElement('div');bub.className='msg-bubble';
+  bub.textContent=text;
+  const meta=document.createElement('div');meta.className='msg-meta';meta.textContent=getTime();
+  bub.appendChild(meta);row.appendChild(bub);c.appendChild(row);
+  c.scrollTop=c.scrollHeight;
+}
+
+function renderKatex(el){
+  var opts={delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false};
+  if(window._katexReady&&window.renderMathInElement){renderMathInElement(el,opts);return;}
+  var tries=0,timer=setInterval(function(){
+    tries++;
+    if(window._katexReady&&window.renderMathInElement){clearInterval(timer);renderMathInElement(el,opts);}
+    else if(tries>60)clearInterval(timer);
+  },100);
+}
+
+function appendCharMsg(content){
+  const c=document.getElementById('messages');
+  const row=document.createElement('div');row.className='msg-row char';
+  const bub=document.createElement('div');bub.className='msg-bubble';
+  bub.innerHTML=content;row.appendChild(bub);c.appendChild(row);
+  renderKatex(bub);
+  c.scrollTop=c.scrollHeight;
+}
+
+function addSysMsg(t){
+  const c=document.getElementById('messages');
+  const d=document.createElement('div');d.className='sys-msg';d.textContent=t;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function appendSysErr(t){
+  const c=document.getElementById('messages');
+  const d=document.createElement('div');d.className='sys-msg';d.style.color='#A04040';d.textContent=t;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function getTime(){const n=new Date();return`${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;}
+
+// ════════════════════════════
+// 存档
+// ════════════════════════════
+const SAVE_KEY='hp_saves_v3';
+const getSaves=()=>{try{return JSON.parse(localStorage.getItem(SAVE_KEY))||{};}catch{return{};}};
+const setSaves=s=>localStorage.setItem(SAVE_KEY,JSON.stringify(s));
+
+function saveGame(){
+  if(!currentChar){showToast('请先选择角色');return;}
+  const nameInput=document.getElementById('save-name-input');
+  const saveName=(nameInput?nameInput.value.trim():'')||`${currentChar.name}·${document.getElementById('rel-select').value}·${new Date().toLocaleDateString()}`;
+  const saves=getSaves(),id=Date.now().toString();
+  saves[id]={id,name:saveName,charId:currentChar.id,rel:document.getElementById('rel-select').value,era:document.getElementById('era-select').value,messages:[...messages],roundCount,ts:new Date().toLocaleString()};
+  setSaves(saves);if(nameInput)nameInput.value='';
+  renderSavePanel();showToast(`已保存：${saveName}`);
+}
+
+function loadSave(id){
+  const saves=getSaves(),save=saves[id];if(!save)return;
+  const char=CHARS.find(c=>c.id===save.charId);if(!char){showToast('角色数据缺失');return;}
+  selectChar(char);
+  document.getElementById('rel-select').value=save.rel;
+  document.getElementById('era-select').value=save.era;
+  updateSystemPrompt();
+  document.getElementById('messages').innerHTML='';
+  addSysMsg(`✦ 读取存档：${save.name} ✦`);
+  messages=save.messages||[];roundCount=save.roundCount||0;
+  messages.forEach(m=>m.role==='user'?appendUserMsg(m.content):appendCharMsg(m.content));
+  updateRoundCounter();showToast(`已读取：${save.name}`);closePanel();
+}
+
+function deleteSave(id){
+  const saves=getSaves(),save=saves[id];
+  if(!save||!confirm(`确定删除「${save.name}」？`))return;
+  delete saves[id];setSaves(saves);renderSavePanel();showToast('已删除');
+}
+
+function exportSaves(){
+  const blob=new Blob([JSON.stringify(getSaves(),null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`hp_saves_${Date.now()}.json`;a.click();showToast('已导出');
+}
+function importSaves(event){
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{const imp=JSON.parse(e.target.result);setSaves({...getSaves(),...imp});renderSavePanel();showToast(`导入 ${Object.keys(imp).length} 条`);}
+    catch{showToast('导入失败');}
+  };
+  reader.readAsText(file);event.target.value='';
+}
+
+function updateKey(){
+  const v=(document.getElementById('key-input-panel')||{}).value||'';
+  if(!v.trim().startsWith('sk-')){showToast('Key 需以 sk- 开头');return;}
+  API_KEY=v.trim();localStorage.setItem('ds_api_key',API_KEY);showToast('Key 已更新');closePanel();
+}
+
+// ════════════════════════════
+// 工具
+// ════════════════════════════
+function clearChat(){
+  if(!confirm('确定清空当前对话？'))return;
+  messages=[];roundCount=0;
+  document.getElementById('messages').innerHTML='';
+  if(currentChar)addSysMsg('✦ 对话已清空 ✦');
+  updateRoundCounter();
+}
+
+function updateRoundCounter(){
+  let stage='阶梯1（初始）';
+  if(roundCount>=6&&roundCount<16)stage='阶梯2（习惯期）';
+  if(roundCount>=16)stage='阶梯3（真心）';
+  // 仅在面板打开时更新
+  const el=document.querySelector('#panel-content .ps-section');
+  if(el){}// 面板内容动态生成，不需要单独更新
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function autoResize(el){
+  el.style.height='auto';
+  el.style.height=Math.min(el.scrollHeight,100)+'px';
+}
+
+document.getElementById('msg-input').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}
+  autoResize(this);
+});
+document.getElementById('msg-input').addEventListener('input',function(){autoResize(this);});
+document.getElementById('rel-select').addEventListener('change',updateSystemPrompt);
+document.getElementById('era-select').addEventListener('change',updateSystemPrompt);
+</script>
+</body>
+</html>
